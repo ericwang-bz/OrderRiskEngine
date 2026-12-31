@@ -64,4 +64,53 @@ public sealed class Order
         ReservedMargin = reservedMargin;
         Status = MarketTypes.OrderStatus.Working;
     }
+
+    public void Reject(string reason)
+    {
+        if (Status != MarketTypes.OrderStatus.PendingNew)
+            throw new InvalidOperationException($"Cannot reject order when status is {Status}.");
+        
+        if (string.IsNullOrWhiteSpace(reason)) 
+            throw new ArgumentException($"Reason cannot be null or whitespace.", nameof(reason));
+        
+        Status = MarketTypes.OrderStatus.Rejected;
+        RejectReason = reason.Trim();
+    }
+
+    public void ApplyFill(decimal fillQuantity, decimal fillPrice)
+    {
+        if (Status != MarketTypes.OrderStatus.Working &&
+            Status != MarketTypes.OrderStatus.PartiallyFilled)
+            throw new InvalidOperationException($"Cannot apply fill when status is {Status}.");
+
+        if (fillQuantity <= 0m)
+            throw new ArgumentOutOfRangeException(nameof(fillQuantity), fillQuantity,
+                "FillQuantity must be greater than zero.");
+
+        if (fillPrice <= 0m)
+            throw new ArgumentOutOfRangeException(nameof(fillPrice), fillPrice, "FillPrice must be greater than zero.");
+
+        if (RemainingQuantity < fillQuantity)
+            throw new InvalidOperationException("FillQuantity exceeds remaining quantity.");
+
+        var newTotalCost = AverageFillPrice * FilledQuantity + fillQuantity * fillPrice;
+        
+        FilledQuantity += fillQuantity;
+        AverageFillPrice = newTotalCost /  FilledQuantity;
+        
+        Status = RemainingQuantity == 0m ? 
+            MarketTypes.OrderStatus.Filled : MarketTypes.OrderStatus.PartiallyFilled;
+    }
+
+    public decimal Cancel()
+    {
+        if (Status != MarketTypes.OrderStatus.Working &&
+            Status != MarketTypes.OrderStatus.PartiallyFilled)
+            throw new InvalidOperationException($"Cannot cancel order when status is {Status}.");
+
+        var releasedMargin = ReservedMargin * RemainingQuantity / Quantity;
+        Status = MarketTypes.OrderStatus.Cancelled;
+
+        return releasedMargin;
+    }
 }

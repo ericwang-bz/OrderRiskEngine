@@ -1,6 +1,5 @@
 using OrderRiskEngine.Core;
 using OrderRiskEngine.Core.Enums;
-using Xunit;
 
 namespace OrderRiskEngine.Tests;
 
@@ -136,5 +135,92 @@ public sealed class OrderTests
         Assert.Contains("Working", ex.Message);
         Assert.Equal(MarketTypes.OrderStatus.Working, order.Status);
         Assert.Equal(10000m, order.ReservedMargin);
+    }
+    
+    [Fact]
+    public void Reject_ValidReason_IsAllowed()
+    {
+        var order = CreatePendingOrder();
+        var reason = "Reject";
+        order.Reject(reason);
+        
+        Assert.Equal(MarketTypes.OrderStatus.Rejected, order.Status);
+        Assert.Equal(reason, order.RejectReason?.Trim());
+    }
+    
+    [Fact]
+    public void Reject_InvalidReason_ThrowsArgumentException()
+    {
+        var order = CreatePendingOrder();
+        var reason = string.Empty;
+        
+        Assert.Throws<ArgumentException>(() => order.Reject(reason));
+    }
+    
+    [Fact]
+    public void Reject_InvalidStatus_ThrowsInvalidOperationException()
+    {
+        var order = CreatePendingOrder();
+        var reason = "Reject";
+        order.Reject(reason);
+        
+        Assert.Throws<InvalidOperationException>(() => order.Reject(reason));
+    }
+    
+    [Fact]
+    public void ApplyFill_TwoPartialFills_UpdatesWeightedAveragePriceAndStatus()
+    {
+        var order = CreatePendingOrder(limitPrice: 500m, quantity: 100m);
+        order.Accept(reservedMargin: 50000m);
+
+        order.ApplyFill(fillQuantity: 40m, fillPrice: 498m);
+        Assert.Equal(MarketTypes.OrderStatus.PartiallyFilled, order.Status);
+        Assert.Equal(40m, order.FilledQuantity);
+        Assert.Equal(60m, order.RemainingQuantity);
+        Assert.Equal(498m, order.AverageFillPrice);
+
+        order.ApplyFill(fillQuantity: 60m, fillPrice: 500m);
+        Assert.Equal(MarketTypes.OrderStatus.Filled, order.Status);
+        Assert.Equal(100m, order.FilledQuantity);
+        Assert.Equal(0m, order.RemainingQuantity);
+        Assert.Equal(499.2m, order.AverageFillPrice);
+    }
+
+    [Fact]
+    public void ApplyFill_ExceedingRemainingQuantity_ThrowsInvalidOperationException()
+    {
+        var order = CreatePendingOrder(limitPrice: 500m, quantity: 100m);
+        order.Accept(reservedMargin: 50000m);
+        order.ApplyFill(fillQuantity: 70m, fillPrice: 500m);
+
+        Assert.Throws<InvalidOperationException>(() =>
+            order.ApplyFill(fillQuantity: 31m, fillPrice: 500m));
+
+        Assert.Equal(MarketTypes.OrderStatus.PartiallyFilled, order.Status);
+        Assert.Equal(70m, order.FilledQuantity);
+    }
+
+    [Fact]
+    public void Cancel_AfterPartialFill_ReleasesMarginByRemainingRatio()
+    {
+        var order = CreatePendingOrder(limitPrice: 500m, quantity: 100m);
+        order.Accept(reservedMargin: 50000m);
+        order.ApplyFill(fillQuantity: 40m, fillPrice: 498m);
+
+        var releasedMargin = order.Cancel();
+
+        Assert.Equal(MarketTypes.OrderStatus.Cancelled, order.Status);
+        Assert.Equal(30000m, releasedMargin);
+    }
+
+    [Fact]
+    public void Cancel_WhenFilled_ThrowsInvalidOperationException()
+    {
+        var order = CreatePendingOrder(limitPrice: 500m, quantity: 100m);
+        order.Accept(reservedMargin: 50000m);
+        order.ApplyFill(fillQuantity: 100m, fillPrice: 500m);
+
+        Assert.Throws<InvalidOperationException>(() => order.Cancel());
+        Assert.Equal(MarketTypes.OrderStatus.Filled, order.Status);
     }
 }

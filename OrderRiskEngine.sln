@@ -2,7 +2,7 @@
 Microsoft Visual Studio Solution File, Format Version 12.00
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrderRiskEngine.Core", "OrderRiskEngine.Core\OrderRiskEngine.Core.csproj", "{07484F65-3D71-47A8-8044-6CFE0845D037}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrderRiskEngine.Test", "OrderRiskEngine.Test\OrderRiskEngine.Test.csproj", "{D79B324C-15C7-4316-AF39-ED16770447CA}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrderRiskEngine.Tests", "OrderRiskEngine.Tests\OrderRiskEngine.Tests.csproj", "{BBE368D3-C167-4507-86DD-389E19577B6D}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -14,9 +14,9 @@ Global
 		{07484F65-3D71-47A8-8044-6CFE0845D037}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{07484F65-3D71-47A8-8044-6CFE0845D037}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{07484F65-3D71-47A8-8044-6CFE0845D037}.Release|Any CPU.Build.0 = Release|Any CPU
-		{D79B324C-15C7-4316-AF39-ED16770447CA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{D79B324C-15C7-4316-AF39-ED16770447CA}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{D79B324C-15C7-4316-AF39-ED16770447CA}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{D79B324C-15C7-4316-AF39-ED16770447CA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BBE368D3-C167-4507-86DD-389E19577B6D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BBE368D3-C167-4507-86DD-389E19577B6D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BBE368D3-C167-4507-86DD-389E19577B6D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BBE368D3-C167-4507-86DD-389E19577B6D}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
